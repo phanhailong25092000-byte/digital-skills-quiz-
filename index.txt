@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Skills Quiz – Thử thách kỹ năng số</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --text: #182230;
+      --muted: #526071;
+      --border: #d5dfec;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --correct-bg: #ecfdf3;
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+      --focus: #2563eb;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 24px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+    }
+
+    .app-title {
+      margin: 0 0 6px;
+      font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+      line-height: 1.3;
+      color: #0f172a;
+    }
+
+    .app-subtitle {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .status-bar {
+      padding: 16px 24px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .score-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .progress-wrap {
+      padding: 10px 24px 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      padding: 24px;
+    }
+
+    .topic-badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .question-text {
+      margin: 0 0 20px;
+      font-size: clamp(1.08rem, 2.2vw, 1.24rem);
+      line-height: 1.45;
+      color: #0f172a;
+    }
+
+    .question-text:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.995);
+    }
+
+    .option-btn:focus-visible,
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    .option-letter {
+      flex: 0 0 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .option-btn.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--correct-border);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--wrong-border);
+      color: #ffffff;
+    }
+
+    .feedback {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .feedback-correct {
+      background: var(--correct-bg);
+      border-color: #86efac;
+      color: var(--correct-text);
+    }
+
+    .feedback-wrong {
+      background: var(--wrong-bg);
+      border-color: #fca5a5;
+      color: var(--wrong-text);
+    }
+
+    .feedback-title {
+      margin: 0 0 4px;
+      font-weight: 700;
+    }
+
+    .feedback-body {
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .keyboard-hint {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 12px 6px 8px;
+    }
+
+    .result-score {
+      margin: 8px 0 10px;
+      font-size: clamp(2.1rem, 6vw, 2.8rem);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #0f172a;
+    }
+
+    .result-message {
+      max-width: 560px;
+      margin: 0 auto 24px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .footer {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 12px 10px;
+      }
+
+      .header,
+      main {
+        padding: 18px 16px;
+      }
+
+      .status-bar,
+      .progress-wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-group {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .btn {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="app-title">Digital Skills Quiz – Thử thách kỹ năng số</h1>
+      <p class="app-subtitle">10 câu trắc nghiệm về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu.</p>
+    </header>
+
+    <div class="status-bar" aria-live="polite">
+      <span id="question-counter">Câu 1 / 10</span>
+      <span id="score-display" class="score-pill">Điểm: 0 / 10</span>
+    </div>
+
+    <div class="progress-wrap">
+      <div
+        id="progress-track"
+        class="progress-track"
+        role="progressbar"
+        aria-label="Tiến độ hoàn thành bài trắc nghiệm"
+        aria-valuemin="0"
+        aria-valuemax="10"
+        aria-valuenow="0"
+      >
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <main>
+      <section id="quiz-section" aria-label="Nội dung câu hỏi trắc nghiệm">
+        <span id="topic-badge" class="topic-badge"></span>
+        <h2 id="question-text" class="question-text" tabindex="-1"></h2>
+
+        <div id="options-container" class="options-list" role="group" aria-label="Các phương án trả lời"></div>
+
+        <div id="feedback-box" class="feedback" aria-live="polite" hidden>
+          <p id="feedback-title" class="feedback-title"></p>
+          <p id="feedback-body" class="feedback-body"></p>
+        </div>
+
+        <div class="actions">
+          <p class="keyboard-hint">Hỗ trợ bàn phím: phím Tab/Enter hoặc phím 1–4 để chọn đáp án.</p>
+          <div class="btn-group">
+            <button id="restart-inline-btn" type="button" class="btn btn-secondary">Chơi lại</button>
+            <button id="next-btn" type="button" class="btn btn-primary" disabled>Câu tiếp theo</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-section" class="result-box" aria-label="Kết quả bài trắc nghiệm" hidden>
+        <h2 id="result-title" class="result-title" tabindex="-1">Hoàn thành thử thách!</h2>
+        <p id="final-score" class="result-score">0 / 10</p>
+        <p id="result-message" class="result-message"></p>
+        <button id="restart-result-btn" type="button" class="btn btn-primary">Chơi lại</button>
+      </section>
+    </main>
+  </div>
+
+  <footer class="footer">
+    Ứng dụng minh họa phục vụ học tập.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LETTERS = ["A", "B", "C", "D"];
+
+      const QUESTIONS = [
+        {
+          topic: "An toàn dữ liệu",
+          question: "Biện pháp nào giúp bảo vệ tài khoản trực tuyến hiệu quả nhất?",
+          options: [
+            "Dùng cùng một mật khẩu dễ nhớ cho tất cả dịch vụ để tránh quên.",
+            "Đặt mật khẩu theo ngày sinh hoặc số điện thoại cá nhân.",
+            "Dùng mật khẩu dài, duy nhất cho từng tài khoản và bật xác thực hai yếu tố (2FA).",
+            "Ghi mật khẩu ra tệp văn bản không khóa và chia sẻ qua nhóm chat."
+          ],
+          correctIndex: 2,
+          explanation: "Mật khẩu dài, không trùng lặp giữa các dịch vụ kết hợp với 2FA giúp ngăn chặn phần lớn nguy cơ chiếm đoạt tài khoản ngay cả khi một mật khẩu bị lộ."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Khi sử dụng công cụ AI tạo sinh công khai để hỗ trợ công việc, dữ liệu nào KHÔNG nên đưa vào?",
+          options: [
+            "Đề cương khái quát hoặc ví dụ giả lập dùng cho mục đích học tập.",
+            "Thông tin cá nhân nhạy cảm, mật khẩu, tài liệu mật hoặc hồ sơ nội bộ chưa công khai.",
+            "Đoạn văn bản công khai cần kiểm tra lỗi chính tả tiếng Việt.",
+            "Câu hỏi kiến thức phổ thông về cú pháp lập trình."
+          ],
+          correctIndex: 1,
+          explanation: "Không bao giờ nhập dữ liệu cá nhân, thông tin đăng nhập hay tài liệu nội bộ vào công cụ AI công khai để tránh rủi ro rò rỉ dữ liệu."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Hiện tượng \"ảo giác\" (hallucination) của mô hình AI tạo sinh được hiểu là gì?",
+          options: [
+            "AI tạo ra thông tin, số liệu hoặc trích dẫn nghe thuyết phục nhưng sai lệch hoặc không có thật.",
+            "AI từ chối trả lời các câu hỏi vượt quá phạm vi an toàn.",
+            "AI phản hồi chậm khi kết nối mạng không ổn định.",
+            "AI tự động dịch nội dung sang ngôn ngữ khác."
+          ],
+          correctIndex: 0,
+          explanation: "AI tạo sinh dự đoán văn bản theo xác suất nên có thể tự tạo ra trích dẫn, số liệu hoặc sự kiện không tồn tại; người dùng luôn cần kiểm chứng lại."
+        },
+        {
+          topic: "Kiểm chứng nguồn",
+          question: "Khi thấy một bài đăng trên mạng xã hội nêu số liệu gây sốc, cách kiểm chứng đáng tin cậy nhất là gì?",
+          options: [
+            "Tin tưởng ngay nếu bài đăng có nhiều lượt thích và chia sẻ.",
+            "Chỉ đọc phần tiêu đề và bình luận nổi bật bên dưới.",
+            "Chia sẻ ngay cho người khác để hỏi xem tin có thật không.",
+            "Tìm nguồn gốc ban đầu, đối chiếu với văn bản chính thống hoặc nhiều nguồn uy tín độc lập."
+          ],
+          correctIndex: 3,
+          explanation: "Mức độ tương tác không phản ánh độ chính xác; kiểm chứng chéo với nguồn gốc ban đầu và các nguồn độc lập uy tín là cách xác thực đáng tin cậy."
+        },
+        {
+          topic: "An toàn dữ liệu",
+          question: "Dấu hiệu nào sau đây thường gặp ở một email hoặc tin nhắn lừa đảo giả mạo (phishing)?",
+          options: [
+            "Thông báo lịch bảo trì định kỳ không yêu cầu cung cấp mật khẩu.",
+            "Tạo áp lực khẩn cấp, gửi liên kết lạ yêu cầu đăng nhập lại hoặc cung cấp mã OTP.",
+            "Gửi từ tên miền chính thức đã xác thực và không kèm tệp đáng ngờ.",
+            "Chỉ cung cấp đường dẫn tới trang tài liệu hướng dẫn công khai."
+          ],
+          correctIndex: 1,
+          explanation: "Kẻ tấn công thường tạo cảm giác gấp gáp (khóa tài khoản, nhận thưởng) để đánh lừa người dùng bấm liên kết giả mạo hoặc tiết lộ mã OTP."
+        },
+        {
+          topic: "Kiến thức CNTT",
+          question: "Nguyên tắc sao lưu dữ liệu \"3-2-1\" khuyến nghị điều gì?",
+          options: [
+            "Sao lưu dữ liệu 3 lần trong cùng một thư mục trên máy tính.",
+            "Chỉ lưu 1 bản duy nhất trên USB để tiết kiệm dung lượng.",
+            "Giữ 3 bản sao trên ít nhất 2 loại phương tiện lưu trữ khác nhau, gồm 1 bản lưu tách biệt ngoại tuyến hoặc nơi khác.",
+            "Đổi mật khẩu máy tính 3 lần mỗi 2 tuần và xóa dữ liệu sau 1 tháng."
+          ],
+          correctIndex: 2,
+          explanation: "Quy tắc 3-2-1 giúp giảm thiểu nguy cơ mất trắng dữ liệu khi gặp sự cố phần cứng, mã độc tống tiền hoặc thất lạc thiết bị."
+        },
+        {
+          topic: "Kiểm chứng nguồn",
+          question: "Để kiểm tra một bức ảnh lan truyền trên mạng có bị dùng lại từ sự kiện cũ hay không, cách làm hiệu quả là gì?",
+          options: [
+            "Sử dụng tìm kiếm hình ảnh ngược kết hợp kiểm tra ngữ cảnh, thời điểm và nguồn đăng gốc.",
+            "Phóng to ảnh để đoán ngày chụp bằng mắt thường.",
+            "Hỏi ý kiến trong phần bình luận của chính bài đăng đó.",
+            "Chụp lại màn hình bức ảnh rồi đăng lên tài khoản khác."
+          ],
+          correctIndex: 0,
+          explanation: "Tìm kiếm hình ảnh ngược giúp phát hiện các lần xuất hiện trước đó của bức ảnh cùng bối cảnh và thời gian thực tế."
+        },
+        {
+          topic: "Kiến thức CNTT",
+          question: "Khi bắt buộc phải dùng mạng Wi-Fi công cộng, thói quen nào giúp giảm rủi ro mất an toàn thông tin?",
+          options: [
+            "Tắt tường lửa để truy cập mạng nhanh hơn.",
+            "Chấp nhận mọi chứng chỉ bảo mật bị trình duyệt cảnh báo lỗi.",
+            "Đăng nhập toàn bộ tài khoản ngân hàng để kiểm tra giao dịch.",
+            "Hạn chế thao tác tài khoản nhạy cảm, chỉ truy cập trang HTTPS và ưu tiên mạng di động cá nhân hoặc VPN tin cậy."
+          ],
+          correctIndex: 3,
+          explanation: "Mạng Wi-Fi công cộng dễ bị nghe lén hoặc giả mạo điểm phát; cần dùng kết nối mã hóa (HTTPS), tránh giao dịch nhạy cảm hoặc chuyển sang 4G/5G."
+        },
+        {
+          topic: "AI có trách nhiệm",
+          question: "Cách sử dụng AI có trách nhiệm trong học tập và soạn thảo báo cáo là gì?",
+          options: [
+            "Sao chép nguyên văn câu trả lời của AI mà không đọc lại.",
+            "Dùng AI để gợi ý và rà soát cấu trúc; tự kiểm chứng toàn bộ nội dung, chịu trách nhiệm cuối cùng và minh bạch khi cần thiết.",
+            "Nhờ AI tự bịa thêm tài liệu tham khảo cho đủ số lượng.",
+            "Coi mọi câu trả lời của AI là kết luận chính thức tuyệt đối."
+          ],
+          correctIndex: 1,
+          explanation: "Người sử dụng luôn là chủ thể chịu trách nhiệm về tính chính xác, liêm chính học thuật và phù hợp pháp lý của sản phẩm cuối cùng."
+        },
+        {
+          topic: "An toàn dữ liệu",
+          question: "Nguyên tắc \"đặc quyền tối thiểu\" khi cài đặt ứng dụng hoặc tiện ích mở rộng có nghĩa là gì?",
+          options: [
+            "Cấp toàn bộ quyền truy cập danh bạ, vị trí, tệp tin để ứng dụng chạy mượt hơn.",
+            "Cài đặt càng nhiều tiện ích mở rộng càng tốt để tăng tính năng.",
+            "Chỉ cấp những quyền thật sự cần thiết cho chức năng chính và gỡ bỏ ứng dụng không rõ nguồn gốc.",
+            "Không bao giờ cập nhật phiên bản vá lỗi cho ứng dụng."
+          ],
+          correctIndex: 2,
+          explanation: "Giới hạn quyền truy cập ở mức tối thiểu giúp giảm phạm vi ảnh hưởng nếu ứng dụng hoặc tiện ích mở rộng bị khai thác lỗ hổng."
+        }
+      ];
+
+      const questionCounterEl = document.getElementById("question-counter");
+      const scoreDisplayEl = document.getElementById("score-display");
+      const progressTrackEl = document.getElementById("progress-track");
+      const progressFillEl = document.getElementById("progress-fill");
+      const quizSectionEl = document.getElementById("quiz-section");
+      const resultSectionEl = document.getElementById("result-section");
+      const topicBadgeEl = document.getElementById("topic-badge");
+      const questionTextEl = document.getElementById("question-text");
+      const optionsContainerEl = document.getElementById("options-container");
+      const feedbackBoxEl = document.getElementById("feedback-box");
+      const feedbackTitleEl = document.getElementById("feedback-title");
+      const feedbackBodyEl = document.getElementById("feedback-body");
+      const nextBtnEl = document.getElementById("next-btn");
+      const restartInlineBtnEl = document.getElementById("restart-inline-btn");
+      const restartResultBtnEl = document.getElementById("restart-result-btn");
+      const resultTitleEl = document.getElementById("result-title");
+      const finalScoreEl = document.getElementById("final-score");
+      const resultMessageEl = document.getElementById("result-message");
+
+      let currentIndex = 0;
+      let score = 0;
+      let answered = false;
+
+      function updateStatus(completedCount) {
+        const total = QUESTIONS.length;
+        questionCounterEl.textContent = "Câu " + (currentIndex + 1) + " / " + total;
+        scoreDisplayEl.textContent = "Điểm: " + score + " / " + total;
+        const percent = Math.round((completedCount / total) * 100);
+        progressFillEl.style.width = percent + "%";
+        progressTrackEl.setAttribute("aria-valuenow", String(completedCount));
+      }
+
+      function renderQuestion() {
+        answered = false;
+        const currentQuestion = QUESTIONS[currentIndex];
+
+        updateStatus(currentIndex);
+        topicBadgeEl.textContent = currentQuestion.topic;
+        questionTextEl.textContent = "Câu " + (currentIndex + 1) + ": " + currentQuestion.question;
+
+        optionsContainerEl.replaceChildren();
+
+        currentQuestion.options.forEach(function (optionText, index) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const letterSpan = document.createElement("span");
+          letterSpan.className = "option-letter";
+          letterSpan.setAttribute("aria-hidden", "true");
+          letterSpan.textContent = LETTERS[index];
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "option-label";
+          textSpan.textContent = optionText;
+
+          btn.appendChild(letterSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", function () {
+            handleAnswer(index);
+          });
+
+          optionsContainerEl.appendChild(btn);
+        });
+
+        feedbackBoxEl.hidden = true;
+        feedbackBoxEl.className = "feedback";
+        feedbackTitleEl.textContent = "";
+        feedbackBodyEl.textContent = "";
+
+        nextBtnEl.disabled = true;
+        nextBtnEl.textContent = currentIndex === QUESTIONS.length - 1 ? "Xem kết quả" : "Câu tiếp theo";
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (answered) {
+          return;
+        }
+        answered = true;
+
+        const currentQuestion = QUESTIONS[currentIndex];
+        const isCorrect = selectedIndex === currentQuestion.correctIndex;
+
+        if (isCorrect) {
+          score += 1;
+        }
+
+        const optionButtons = optionsContainerEl.querySelectorAll(".option-btn");
+        optionButtons.forEach(function (btn, idx) {
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          if (idx === currentQuestion.correctIndex) {
+            btn.classList.add("is-correct");
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        updateStatus(currentIndex + 1);
+
+        feedbackBoxEl.hidden = false;
+        feedbackBoxEl.className = "feedback " + (isCorrect ? "feedback-correct" : "feedback-wrong");
+        feedbackTitleEl.textContent = isCorrect
+          ? "Chính xác!"
+          : "Chưa chính xác. Đáp án đúng là " + LETTERS[currentQuestion.correctIndex] + ".";
+        feedbackBodyEl.textContent = currentQuestion.explanation;
+
+        nextBtnEl.disabled = false;
+      }
+
+      function showResult() {
+        quizSectionEl.hidden = true;
+        resultSectionEl.hidden = false;
+
+        const total = QUESTIONS.length;
+        questionCounterEl.textContent = "Đã hoàn thành " + total + " / " + total + " câu";
+        scoreDisplayEl.textContent = "Điểm: " + score + " / " + total;
+        finalScoreEl.textContent = score + " / " + total;
+
+        if (score === total) {
+          resultMessageEl.textContent = "Xuất sắc! Bạn đã nắm rất vững các nguyên tắc về CNTT, AI có trách nhiệm, kiểm chứng nguồn và an toàn dữ liệu.";
+        } else if (score >= 8) {
+          resultMessageEl.textContent = "Rất tốt! Bạn có nền tảng kỹ năng số vững vàng, chỉ cần xem lại vài điểm nhỏ để đạt tối đa.";
+        } else if (score >= 5) {
+          resultMessageEl.textContent = "Khá ổn! Bạn có thể nhấn Chơi lại để củng cố thêm các tình huống còn nhầm lẫn.";
+        } else {
+          resultMessageEl.textContent = "Hãy thử chơi lại và đọc kỹ phần giải thích ở mỗi câu để ghi nhớ các nguyên tắc an toàn số cơ bản.";
+        }
+
+        resultTitleEl.focus();
+      }
+
+      function handleNext() {
+        if (!answered) {
+          return;
+        }
+
+        if (currentIndex < QUESTIONS.length - 1) {
+          currentIndex += 1;
+          renderQuestion();
+          questionTextEl.focus();
+        } else {
+          showResult();
+        }
+      }
+
+      function resetQuiz() {
+        currentIndex = 0;
+        score = 0;
+        answered = false;
+        resultSectionEl.hidden = true;
+        quizSectionEl.hidden = false;
+        renderQuestion();
+        questionTextEl.focus();
+      }
+
+      nextBtnEl.addEventListener("click", handleNext);
+      restartInlineBtnEl.addEventListener("click", resetQuiz);
+      restartResultBtnEl.addEventListener("click", resetQuiz);
+
+      document.addEventListener("keydown", function (event) {
+        if (!resultSectionEl.hidden || answered) {
+          return;
+        }
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3 };
+        if (Object.prototype.hasOwnProperty.call(keyMap, event.key)) {
+          const targetBtn = optionsContainerEl.querySelectorAll(".option-btn")[keyMap[event.key]];
+          if (targetBtn && !targetBtn.disabled) {
+            targetBtn.click();
+          }
+        }
+      });
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
